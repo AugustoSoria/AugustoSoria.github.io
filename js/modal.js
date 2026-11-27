@@ -1,15 +1,9 @@
 // Popup con los links (deploy / GitHub) que aparece al hacer click en la imagen de un proyecto
 
-const navbarUlContainer = document.querySelector('.navbar-ul-container')
 const modal = document.querySelector('#portfolio .modal-links')
 
-export function removeModals(evt) {
-    if(evt.target.className == 'navbar-ul-container open' ||
-        evt.target.children[0]?.className == "border-effect") return;
-
-    navbarUlContainer.classList.remove('open');
-    document.documentElement.classList.remove('block-scroll')
-
+// Se cierra con cualquier click fuera de la imagen (al abrirlo se corta la propagación)
+export function closeProjectLinks() {
     modal.style.opacity = '0';
     modal.style.left = `-300%`
 }

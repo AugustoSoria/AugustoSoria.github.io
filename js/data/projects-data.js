@@ -18,7 +18,6 @@ export const projects = [
         web: 'https://cineears.vercel.app/',
         github: '',
         tech: ['nextjsw.png', 'python.png', 'fastapi.png'],
-        className: 'news-card',
         description: {
             es: 'Next.js 14 con SSR para practicar el listening del inglés. Asistente Clippy como microfrontend conectado a un microservicio hecho con Python y FastAPI.',
             en: 'Next.js 14 app with SSR to practice English listening. Clippy assistant as a microfrontend connected to a microservice built with Python and FastAPI.',

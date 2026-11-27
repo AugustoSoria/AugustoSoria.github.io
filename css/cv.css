@@ -3,7 +3,6 @@
 /* Con la sección CV activa el contenido ocupa todo el ancho con scroll, y el agujero negro queda detrás */
 body[data-section="cv"] {
     line-height: 1.6;
-    background-attachment: fixed;
 }
 
 /* Es la única sección más alta que la pantalla: la página crece con el contenido y scrollea el body */
