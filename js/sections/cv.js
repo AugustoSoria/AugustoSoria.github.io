@@ -1,14 +1,11 @@
-import { ui, profile, experience, skills, education, certCategories, certifications, inProgress, languages } from './cv-data.js'
+import { ui, profile, experience, skills, education, certCategories, certifications, inProgress, languages } from '../data/cv-data.js'
+import { t, getLang } from '../i18n.js'
 
 const $cv = document.querySelector('#cv-content')
 
-let lang = 'es'
 let certFilter = 'all'
 
 // -------------------------------- helpers --------------------------------
-
-// Devuelve el texto en el idioma actual; acepta strings o { es, en }
-const t = value => typeof value === 'string' ? value : value[lang]
 
 const months = {
     es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
@@ -18,7 +15,7 @@ const months = {
 function formatDate(date) {
     if (!date) return t(ui.present)
     const [year, month] = date.split('-')
-    return month ? `${months[lang][month - 1]} ${year}` : year
+    return month ? `${months[getLang()][month - 1]} ${year}` : year
 }
 
 const period = (start, end) => `${formatDate(start)} – ${formatDate(end)}`
@@ -163,11 +160,8 @@ function updateScrollHints($list) {
     $list.classList.toggle('can-scroll-down', scrollTop + clientHeight < scrollHeight - 2)
 }
 
-// Sigue el botón de traducción del sitio (changeLanguage en functions.js dispara el evento)
-document.addEventListener('languagechange', evt => {
-    lang = evt.detail === 'english' ? 'en' : 'es'
-    render()
-})
+// Se vuelve a dibujar al cambiar el idioma (lo dispara i18n.js)
+document.addEventListener('languagechange', render)
 
 $cv.addEventListener('click', evt => {
     const filter = evt.target.closest('.cv-filter')
