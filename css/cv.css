@@ -2,13 +2,19 @@
 
 /* Con la sección CV activa el contenido ocupa todo el ancho con scroll, y el agujero negro queda detrás */
 body[data-section="cv"] {
-    overflow-y: auto;
     line-height: 1.6;
     background-attachment: fixed;
 }
 
-body[data-section="cv"] .split-container {
+/* Es la única sección más alta que la pantalla: la página crece con el contenido y scrollea el body */
+body[data-section="cv"] .animation-container {
     height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body[data-section="cv"] .split-container {
+    flex: 1 0 auto;
 }
 
 body[data-section="cv"] .right-column {
@@ -21,8 +27,11 @@ body[data-section="cv"] .left-column {
     display: none;
 }
 
+/* min-height: 0 anula el 100% de style.css: el CV mide lo que su contenido (con el 100%, el margin-top
+   de section.cv se sumaba al alto y la sección se metía debajo del footer) */
 .section-content.active[data-section="cv"] {
     display: block;
+    min-height: 0;
 }
 
 /* El id no es "cv" a propósito: así el navegador no salta al ancla #cv y esconde el navbar */

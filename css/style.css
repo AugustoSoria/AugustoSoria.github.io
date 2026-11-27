@@ -63,7 +63,6 @@ body {
     background-color: var(--background-body);
     color: var(--font);
     margin: 0;
-    overflow: hidden;
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--fs-base);
 
@@ -110,6 +109,7 @@ body::-webkit-scrollbar-thumb {
 /* ----- NAVBAR -----  */
 
 .navBar {
+    flex-shrink: 0;
     display: flex;
     justify-content: end;
     align-items: center;
@@ -180,11 +180,21 @@ body::-webkit-scrollbar-thumb {
 
 /* ----- SPLIT SCREEN LAYOUT ----- */
 
+/* La página mide exactamente una pantalla: navbar y footer con su alto natural y
+   .split-container ocupa lo que sobra. Así no hace falta restar altos fijos ni ocultar
+   el scroll del body. (dvh descuenta la barra del navegador en mobile; vh queda de respaldo) */
+.animation-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+}
+
 .split-container {
     display: flex;
     width: 100%;
-    height: calc(100vh - 70px);
-    /* margin-top: 55px; */
+    flex: 1;
+    min-height: 0;
 }
 
 .left-column {
@@ -192,17 +202,14 @@ body::-webkit-scrollbar-thumb {
     display: flex;
     justify-content: center;
     align-items: center;
-    /* background-color: var(--background-body); */
-    position: sticky;
-    top: 55px;
-    height: calc(100vh - 55px);
 }
 
+/* Si una sección no entra en pantallas muy bajas, scrollea dentro de la columna en vez de cortarse */
 .right-column {
     width: 50%;
     position: relative;
-    overflow: hidden;
-    /* background-color: var(--background-body); */
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 /* ----- PRESENTACION ----- */
@@ -504,6 +511,7 @@ img.card-img-top {
 /* ----- FOOTER -----  */
 
 footer {
+    flex-shrink: 0;
     text-align: center;
     /* margin: 3em 0 0.5em 0; */
     position: relative;
@@ -549,9 +557,11 @@ footer svg:hover {
 
 /* ----- SPA SECTION CONTROL ----- */
 
+/* min-height (no height): si el contenido es más alto que la columna, crece y se puede
+   scrollear desde arriba; con height: 100% + centrado, el principio quedaría cortado */
 .section-content {
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     display: none;
 }
 
@@ -569,22 +579,13 @@ footer svg:hover {
         display: none;
     }
     
-    /* Split container modificado */
     .split-container {
-        /* display: block; */
-        width: 100%;
-        height: auto;
         position: relative;
         z-index: 1;
     }
-    
+
     .right-column {
         width: 100%;
-        min-height: 95vh;
-        /* min-height: 100vh; */
-        position: relative;
-        /* background: rgba(34, 40, 49, 0); */
-        /* backdrop-filter: blur(1px); */
     }
     
     /* Navbar adaptada */
