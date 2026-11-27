@@ -517,7 +517,6 @@ footer svg {
 }
 
 footer svg:hover {
-    transform: scale(2.05);
     color: var(--prominent);
 }
 
@@ -592,7 +591,7 @@ footer svg:hover {
     .navBar {
         position: fixed;
         top: 0;
-        background: rgb(34 40 49 / 79%);
+        background: black;
         /* backdrop-filter: blur(10px); */
         z-index: 10;
         padding: 0 1em;
@@ -631,7 +630,7 @@ footer svg:hover {
     footer {
         position: relative;
         z-index: 2;
-        background: rgba(34, 40, 49, 0.9);
+        background: black;
         padding: 1em 0;
         margin: 0;
     }
