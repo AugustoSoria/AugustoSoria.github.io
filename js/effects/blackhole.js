@@ -44,6 +44,10 @@ document.body.prepend(renderer.domElement)
 // Distancia de la cámara al agujero (radios de Schwarzschild): proporcional al disco, para que
 // el borde cercano no pase por debajo de la cámara y se deforme
 const D = CONFIG.diskOuter * 1.7
+// Ciclo del giro del disco (en unidades de uTime; con spin 0.4 son ~40 s reales).
+// Más largo = vetas más enrolladas antes de reiniciar; más corto = se nota más el fundido.
+const CYCLE = 16
+const CYCLE_SEEDS = 32   // variantes de ruido antes de repetir (32 ciclos ≈ 21 min)
 const material = new THREE.ShaderMaterial({
     uniforms: {
         uRes: { value: new THREE.Vector2() },
@@ -93,18 +97,38 @@ const material = new THREE.ShaderMaterial({
         const float RIN = 3.0;    // órbita estable más interna
         const float ROUT = ${CONFIG.diskOuter.toFixed(1)};
 
-        // Emisión del disco en un punto de su plano: vetas largas que giran según Kepler
+        // Textura del disco con el giro de Kepler acumulado durante un tiempo t.
+        // seed cambia la variante del ruido en cada ciclo para que no se repita igual.
+        float diskTexture(vec2 xz, float r, float t, float seed) {
+            vec2 q = rot(xz, t * pow(r, -1.5) * 3.0 + seed * 2.4) + seed * vec2(13.7, 7.3);
+            float streaks = fbm(vec2(r * 2.8 + 1.3 * fbm(q * 0.18), r * 0.15 + seed * 3.1));
+            float fine = fbm(vec2(r * 9.0 + 0.8 * fbm(q * 0.32 + 3.0), 1.0 + seed * 5.3));
+            // Zonas más y menos brillantes a lo largo de la órbita: sin esto el disco es casi
+            // simétrico (anillos concéntricos) y el giro no se nota
+            float clumps = fbm(q * 0.5 + 5.0);
+            return (0.3 + 1.1 * streaks * streaks + 0.4 * fine) * (0.25 + 1.6 * clumps * clumps);
+        }
+
+        // Emisión del disco en un punto de su plano: vetas largas que giran según Kepler.
+        // El giro diferencial enrolla las vetas cada vez más finas; con tiempo ilimitado terminan
+        // más finas que un píxel (el disco se ve granulado y lavado). Por eso el tiempo es cíclico:
+        // dos versiones desfasadas medio ciclo se funden, y cada una vuelve a t = 0 (vetas
+        // desenrolladas) justo cuando su peso es cero, así el reinicio no se ve.
+        const float CYCLE = ${CYCLE.toFixed(1)};
+        const float SEEDS = ${CYCLE_SEEDS.toFixed(1)};
         float diskEmission(vec2 xz) {
             float r = length(xz);
             float profile = smoothstep(RIN - 0.1, RIN + 0.8, r) * pow(RIN / r, 1.6)
                           * (1.0 - smoothstep(ROUT * 0.65, ROUT, r));
-            vec2 q = rot(xz, uTime * pow(r, -1.5) * 3.0);
-            float streaks = fbm(vec2(r * 2.8 + 1.3 * fbm(q * 0.18), r * 0.15));
-            float fine = fbm(vec2(r * 9.0 + 0.8 * fbm(q * 0.32 + 3.0), 1.0));
-            // Zonas más y menos brillantes a lo largo de la órbita: sin esto el disco es casi
-            // simétrico (anillos concéntricos) y el giro no se nota
-            float clumps = fbm(q * 0.5 + 5.0);
-            return profile * (0.3 + 1.1 * streaks * streaks + 0.4 * fine) * (0.25 + 1.6 * clumps * clumps);
+            float c1 = uTime / CYCLE;
+            float c2 = c1 + 0.5;
+            float p1 = fract(c1), p2 = fract(c2);
+            float w1 = 1.0 - abs(2.0 * p1 - 1.0);   // triangular: 0 al reiniciar, 1 a mitad de ciclo
+            float w2 = 1.0 - w1;                     // la otra fase siempre completa
+            float tex = 0.0;
+            if (w1 > 0.01) tex += w1 * diskTexture(xz, r, p1 * CYCLE, mod(floor(c1), SEEDS));
+            if (w2 > 0.01) tex += w2 * diskTexture(xz, r, p2 * CYCLE, mod(floor(c2), SEEDS) + 0.5);
+            return profile * tex;
         }
 
         void main() {
@@ -301,7 +325,9 @@ const loop = (now) => {
     if (acc < 1 / CONFIG.fps) return
     time += acc
     acc = 0
-    material.uniforms.uTime.value = time * CONFIG.spin
+    // Acotado: el shader solo usa la fase dentro del ciclo y la semilla módulo CYCLE_SEEDS,
+    // así que dar la vuelta cada CYCLE·CYCLE_SEEDS es invisible y evita perder precisión
+    material.uniforms.uTime.value = (time * CONFIG.spin) % (CYCLE * CYCLE_SEEDS)
     material.uniforms.uAngle.value = CONFIG.angle + 0.03 * Math.sin(time * 0.1)
     composer.render()
 }
