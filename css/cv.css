@@ -1,5 +1,13 @@
 /* ----- CV EXTENDIDO (sección #cv) ----- */
 
+/* Las secciones miden la pantalla chica (svh, ver .page en style.css). En mobile, cuando el navegador
+   esconde su barra la pantalla crece (100lvh - 100svh, ~56px en Chrome Android) y deja ver el comienzo
+   de la sección siguiente. Sobre mí y Portfolio están centradas y arriba son negras, pero la CV arranca
+   arriba: este espacio vacío hace que lo que asome sea negro y no el panel. En desktop vale 0. */
+.page-cv {
+    padding-top: calc(100lvh - 100svh);
+}
+
 /* style.css centra todas las <section> con flex; el CV se lee mejor alineado a la izquierda */
 section.cv {
     display: block;
