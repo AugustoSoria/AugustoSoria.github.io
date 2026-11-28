@@ -1,5 +1,5 @@
 // Punto de entrada: arma las secciones y conecta los módulos
-import router from './router.js'
+import { initScrollSpy } from './scroll-spy.js'
 import { initLanguage } from './i18n.js'
 import { closeProjectLinks, openModalProjectsLinks } from './modal.js'
 import { initializeCarousel } from './carousel.js'
@@ -10,8 +10,10 @@ const translateBtn = document.querySelector('#translateBtn')
 const projectsContainer = document.querySelector('.projects-container')
 
 // -------------------------------- navegación --------------------------------
-router.init()
+initScrollSpy()
 document.documentElement.addEventListener('click', closeProjectLinks)
+// El popup es position: fixed; si la página se mueve quedaría flotando lejos de su proyecto
+window.addEventListener('scroll', closeProjectLinks, { passive: true })
 
 // -------------------------------- portfolio --------------------------------
 const $cards = document.createElement('div')

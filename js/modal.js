@@ -21,8 +21,9 @@ export function openModalProjectsLinks(evt) {
     let webIcon = modal.querySelector('a[title="web deploy"]');
     let gHIcon = modal.querySelector('a[title="github repositorio"]');
 
-    modal.style.left = `${evt.pageX + 15}px`;
-    modal.style.top = `${evt.pageY - 54}px`;
+    // client (no page): el popup es position: fixed, se ubica respecto de la pantalla y no del documento scrolleado
+    modal.style.left = `${evt.clientX + 15}px`;
+    modal.style.top = `${evt.clientY - 54}px`;
 
     clickedProjectCard.dataset.linkWeb ? webIcon.href = clickedProjectCard.dataset.linkWeb :
         webIcon.removeAttribute('href');

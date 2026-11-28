@@ -16,6 +16,8 @@
     --fs-md:   1rem;                   /* 16px: subtítulos (h3, h4) */
     --fs-lg:   1.3rem;                 /* ~21px: títulos de sección (h2) */
     --fs-xl:   clamp(2rem, 6vw, 3rem); /* 32-48px: nombre del CV (h1) */
+
+    --nav-h: 40px;                     /* alto del navbar fijo: las secciones y el snap lo descuentan */
 }
 
 *, ::after, ::before {
@@ -46,8 +48,13 @@ button {
     cursor: pointer;
 }
 
+/* Navegación por scroll: cada sección (.page) encaja arriba, debajo del navbar.
+   mandatory: un gesto de rueda/trackpad/swipe lleva a la sección siguiente. La CV es más alta
+   que la pantalla y el navegador deja scrollearla libre hasta que se sale de ella */
 html {
     scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--nav-h);
 }
 
 /* ----- BODY -----  */
@@ -57,6 +64,7 @@ body {
     background-color: black;
     color: var(--font);
     margin: 0;
+    padding-top: var(--nav-h);
     font-family: 'JetBrains Mono', monospace;
     font-size: var(--fs-base);
 }
@@ -74,13 +82,16 @@ body::-webkit-scrollbar-thumb {
 /* ----- NAVBAR -----  */
 
 .navBar {
-    flex-shrink: 0;
+    position: fixed;
+    top: 0;
+    z-index: 10;
     display: flex;
     justify-content: end;
     align-items: center;
-    height: 40px;
+    height: var(--nav-h);
     width: 100%;
     padding: 0 2em;
+    background: black;
 }
 
 .navBar ul {
@@ -120,41 +131,15 @@ body::-webkit-scrollbar-thumb {
     color: var(--font);
 }
 
-/* ----- SPLIT SCREEN LAYOUT ----- */
-
-/* La página mide exactamente una pantalla: navbar y footer con su alto natural y
-   .split-container ocupa lo que sobra. Así no hace falta restar altos fijos ni ocultar
-   el scroll del body. (dvh descuenta la barra del navegador en mobile; vh queda de respaldo) */
-.animation-container {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-}
-
-.split-container {
-    display: flex;
-    width: 100%;
-    flex: 1;
-    min-height: 0;
-}
-
-.left-column {
-    width: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* Si una sección no entra en pantallas muy bajas, scrollea dentro de la columna en vez de cortarse */
-.right-column {
-    width: 50%;
-    position: relative;
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
 /* ----- SECCIONES ----- */
+
+/* Cada sección ocupa al menos una pantalla (menos el navbar). svh = alto con la barra del
+   navegador mobile visible: no cambia al scrollear, así el snap no salta (vh queda de respaldo) */
+.page {
+    min-height: calc(100vh - var(--nav-h));
+    min-height: calc(100svh - var(--nav-h));
+    scroll-snap-align: start;
+}
 
 section {
     display: flex;
@@ -164,7 +149,10 @@ section {
 }
 
 /* ----- SOBRE MI -----  */
+
+/* Mitad izquierda: la derecha queda libre para el agujero negro del fondo */
 #about {
+    width: 50%;
     padding: 0 1em;
 }
 
@@ -198,20 +186,11 @@ p {
 
 /* ----- PORTFOLIO -----  */
 
-/* Con Portfolio activo el contenido ocupa todo el ancho y queda centrado en la pantalla.
-   La columna vacía del agujero (50%) se oculta: si no, le quita ancho a la otra en el flex y descentra el carrusel */
-body[data-section="portfolio"] .right-column {
-    width: 100%;
-}
-
-body[data-section="portfolio"] .left-column {
-    display: none;
-}
-
-/* Mismo ancho máximo que la sección CV (section.cv en cv.css) */
+/* Centrado, con el mismo ancho máximo que la sección CV (section.cv en cv.css) */
 #portfolio {
     width: 100%;
     max-width: 900px;
+    margin: 0 auto;
 }
 
 .projects-container {
@@ -363,9 +342,12 @@ img.card-img-top {
 
 /* ----- FOOTER -----  */
 
+/* scroll-snap-align: end le da al final de la página su propio punto de encaje: si un scroll se
+   pasa del final, el navegador lo deja abajo de todo en vez de volver al inicio de la CV */
 footer {
-    flex-shrink: 0;
     text-align: center;
+    padding: 1em 0;
+    scroll-snap-align: end;
 }
 
 footer svg {
@@ -390,40 +372,16 @@ footer svg:hover {
     z-index: -1;
 }
 
-/* ----- SPA SECTION CONTROL ----- */
-
-/* min-height (no height): si el contenido es más alto que la columna, crece y se puede
-   scrollear desde arriba; con height: 100% + centrado, el principio quedaría cortado */
-.section-content {
-    width: 100%;
-    min-height: 100%;
-    display: none;
-}
-
-.section-content.active {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
 /* ----- RESPONSIVE ----- */
 
 @media (max-width: 768px) {
     /* En mobile el contenido ocupa todo el ancho; el agujero queda de fondo */
-    .left-column {
-        display: none;
-    }
-    
-    .right-column {
+    #about {
         width: 100%;
     }
-    
+
     /* Navbar adaptada */
     .navBar {
-        position: fixed;
-        top: 0;
-        background: black;
-        z-index: 10;
         padding: 0 1em;
     }
     
@@ -439,7 +397,7 @@ footer svg:hover {
     
     /* Contenido centrado y legible */
     section {
-        padding: 80px 20px 20px;
+        padding: 20px;
         max-width: 100%;
     }
     
@@ -454,12 +412,6 @@ footer svg:hover {
     
     h2 {
         text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
-    }
-    
-    /* Footer ajustado */
-    footer {
-        background: black;
-        padding: 1em 0;
     }
     
     /* Portfolio adaptado */
