@@ -29,7 +29,7 @@ const CONFIG = {
     mobileDim: 0.55,
     fps: 30,
     pixelRatio: 1,       // multiplicador sobre la densidad de la pantalla (tope 1,5)
-    mobilePixelRatio: 0.6,
+    mobilePixelRatio: 1.0,
 }
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -287,6 +287,9 @@ const finalPass = new ShaderPass({
 finalPass.uniforms.tMask.value = savePass.renderTarget.texture
 composer.addPass(finalPass)
 
+// Estado del loop (declarado antes de resize(), que lo consulta)
+let time = 0, last = 0, acc = 0, running = false
+
 // ---------- tamaño ----------
 const size = new THREE.Vector2()
 const resize = () => {
@@ -309,13 +312,14 @@ const resize = () => {
     // La sombra mide ~2,6 radios: se elige el campo de visión para que ocupe CONFIG.size del alto
     const shadow = mobile ? 0.1 * Math.min(size.x, size.y) / size.y : CONFIG.size
     material.uniforms.uFov.value = (2.6 / D) / shadow
-    if (reduced) composer.render()
+    // Cambiar el tamaño borra el canvas: si no hay loop corriendo (movimiento reducido o
+    // congelado en mobile), se vuelve a dibujar el cuadro actual
+    if (!running) composer.render()
 }
 resize()
 window.addEventListener('resize', resize)
 
 // ---------- loop ----------
-let time = 0, last = 0, acc = 0, running = false
 const loop = (now) => {
     if (!running) return
     requestAnimationFrame(loop)
@@ -332,12 +336,27 @@ const loop = (now) => {
     composer.render()
 }
 const start = () => { running = true; last = performance.now(); requestAnimationFrame(loop) }
+
+// En mobile el agujero solo se ve bien en "Sobre mí": en Portfolio y CV lo tapan las tarjetas.
+// Ahí se deja de renderizar y el canvas queda mostrando el último cuadro (congelado).
+let aboutVisible = true
+const shouldRun = () => !document.hidden && (aboutVisible || !isMobile())
+const updateRunning = () => {
+    if (shouldRun()) { if (!running) start() }
+    else running = false
+}
+
 if (reduced) {
     composer.render()
 } else {
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) running = false
-        else if (!running) start()
-    })
+    document.addEventListener('visibilitychange', updateRunning)
+    window.addEventListener('resize', updateRunning)   // por si se cruza el corte mobile/escritorio
+    const about = document.getElementById('about')
+    if (about) {
+        new IntersectionObserver(([entry]) => {
+            aboutVisible = entry.intersectionRatio >= 0.25
+            updateRunning()
+        }, { threshold: [0, 0.25] }).observe(about)
+    }
     start()
 }
