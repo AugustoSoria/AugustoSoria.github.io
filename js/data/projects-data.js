@@ -2,6 +2,17 @@
 // tech: nombres de archivo dentro de img/skills/
 export const projects = [
     {
+        name: 'Analista de datos multi-agente',
+        image: 'img/projects/excel-data-checking.png',
+        web: 'https://excel-data-checking.onrender.com',
+        github: 'https://github.com/AugustoSoria/excel-data-checking',
+        tech: ['react.png', 'python.png', 'fastapi.png'],
+        description: {
+            es: 'Multi agentes con LangGraph que consultan archivos Excel o CSV y se revisan entre sí. Respuestas con gráficos.',
+            en: 'LangGraph multi-agent system that queries Excel or CSV files, with agents reviewing each other. Answers with charts.',
+        },
+    },
+    {
         name: 'Dynamic RAG',
         image: 'img/projects/dynamic-rag.png',
         web: 'https://dynamic-rag-five.vercel.app/',
