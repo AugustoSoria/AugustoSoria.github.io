@@ -309,13 +309,17 @@ img.card-img-top {
 }
 
 /* Carousel Dot Indicators */
-/* Ocultos por ahora: con el ancho actual entran todos los proyectos. Volver a display: flex cuando haya más */
 .carousel-dots {
-    display: none;
+    display: flex;
     justify-content: center;
     gap: 0.5em;
     margin-top: 1em;
     padding: 1em 0;
+}
+
+/* carousel.js los oculta cuando entran todas las tarjetas (no hay hacia dónde scrollear) */
+.carousel-dots[hidden] {
+    display: none;
 }
 
 .carousel-dot {

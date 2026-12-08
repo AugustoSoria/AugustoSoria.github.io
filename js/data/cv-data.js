@@ -20,8 +20,8 @@ export const profile = {
   name: 'Augusto Soria',
   title: 'Full-Stack Developer | Front-End | Back-End',
   location: {
-    es: 'Argentina · Disponible para relocalizarme en CABA, Buenos Aires',
-    en: 'Argentina · Open to relocating to CABA, Buenos Aires',
+    es: 'Argentina',
+    en: 'Argentina',
   },
   email: 'augustosoria@hotmail.es',
   links: [
